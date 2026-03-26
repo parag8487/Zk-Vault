@@ -52,8 +52,8 @@ ZkVault follows a modular "Privacy-First" architecture:
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/parag8487/ZkVault.git
-   cd ZkVault
+   git clone https://github.com/parag8487/Zk-Vault.git
+   cd Zk-Vault
    ```
 
 2. **Install dependencies**:
