@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { connectWallet, disconnectWallet, isWalletConnected, getWalletAddress } from '@/lib/wallet/connector';
+import { HowItWorks } from '@/components/how-it-works';
 
 interface HeaderProps {
   onWalletConnected: (address: string) => void;
@@ -89,6 +90,7 @@ export function Header({ onWalletConnected, onWalletDisconnected }: HeaderProps)
         </nav>
 
         <div className="flex items-center gap-3">
+          <HowItWorks />
           {error && (
             <div className="hidden max-w-[260px] items-center gap-2 truncate rounded-full border border-destructive/25 bg-destructive/10 px-3 py-1 text-xs text-destructive lg:flex">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" />

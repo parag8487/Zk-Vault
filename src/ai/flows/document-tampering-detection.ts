@@ -62,7 +62,14 @@ const documentTamperingDetectionFlow = ai.defineFlow(
     outputSchema: DocumentTamperingDetectionOutputSchema,
   },
   async input => {
-    const {output} = await detectDocumentTamperingPrompt(input);
-    return output!;
+    try {
+      const {output} = await detectDocumentTamperingPrompt(input);
+      return output!;
+    } catch (err) {
+      // Usually a rate limit on the main model: retry once on the lighter model, which has its own quota.
+      console.warn('Primary model failed, retrying with the fallback model:', (err as Error)?.message?.slice(0, 120));
+      const {output} = await detectDocumentTamperingPrompt(input, {model: 'googleai/gemini-2.5-flash-lite'});
+      return output!;
+    }
   }
 );
