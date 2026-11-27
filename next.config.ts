@@ -1,7 +1,11 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    // Documents are sent to the analysis action as data URIs. Images are downscaled in the
+    // browser first; this leaves room for PDFs while staying under Vercel's 4.5 MB body cap.
+    serverActions: { bodySizeLimit: '4mb' },
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

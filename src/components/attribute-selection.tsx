@@ -1,91 +1,75 @@
 'use client';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { EyeOff, ListChecks, Lock, ShieldCheck } from 'lucide-react';
+import { EyeOff, ListChecks } from 'lucide-react';
 import { useEffect } from 'react';
 import { ATTRIBUTES } from '@/app/lib/kyc-data';
+import { StepCard, type StepState } from '@/components/step-card';
+import { cn } from '@/lib/utils';
 
 interface AttributeSelectionProps {
-  isDisabled: boolean;
+  state: StepState;
   selectedAttributes: string[];
   onAttributesSelected: (attributes: string[]) => void;
 }
 
-export function AttributeSelection({
-  isDisabled,
-  selectedAttributes,
-  onAttributesSelected,
-}: AttributeSelectionProps) {
+export function AttributeSelection({ state, selectedAttributes, onAttributesSelected }: AttributeSelectionProps) {
+  const isDisabled = state !== 'active';
+
   const handleToggle = (attributeId: string) => {
-    const newSelection = selectedAttributes.includes(attributeId)
-      ? selectedAttributes.filter(id => id !== attributeId)
+    const next = selectedAttributes.includes(attributeId)
+      ? selectedAttributes.filter((id) => id !== attributeId)
       : [...selectedAttributes, attributeId];
-    onAttributesSelected(newSelection);
+    onAttributesSelected(next);
   };
 
   useEffect(() => {
-    if (!isDisabled) {
-      onAttributesSelected(selectedAttributes);
-    }
+    if (!isDisabled) onAttributesSelected(selectedAttributes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDisabled]);
 
   return (
-    <Card className={`glass-card border-none ${isDisabled ? 'opacity-40 pointer-events-none filter grayscale' : ''}`}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-3 text-xl">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
-            <ListChecks className="w-5 h-5" />
-          </div>
-          2. Selective Disclosure
-        </CardTitle>
-        <CardDescription className="text-muted-foreground/70">
-          Select attributes to prove. Only the proof is shared, never your actual data.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="space-y-3">
-          {ATTRIBUTES.map(attr => (
-            <div
+    <StepCard
+      step={2}
+      icon={ListChecks}
+      state={state}
+      title="Choose what to prove"
+      description="Pick the claims a verifier needs. They receive a yes or no for each claim, never the document or its fields."
+    >
+      <div className="space-y-2.5">
+        {ATTRIBUTES.map((attr) => {
+          const checked = selectedAttributes.includes(attr.id);
+          return (
+            // A <label> forwards clicks to the checkbox, so a click toggles exactly once.
+            <label
               key={attr.id}
-              onClick={() => !isDisabled && handleToggle(attr.id)}
-              className={`flex items-center space-x-4 rounded-xl border p-4 transition-all duration-300 cursor-pointer group ${selectedAttributes.includes(attr.id)
-                ? 'bg-primary/10 border-primary/40'
-                : 'bg-white/5 border-white/10 hover:bg-white/10'
-                }`}
+              htmlFor={attr.id}
+              className={cn(
+                'flex cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-3.5 transition-colors duration-200',
+                checked ? 'border-accent/30 bg-accent/[0.06]' : 'border-white/[0.07] bg-white/[0.015] hover:border-white/15 hover:bg-white/[0.03]'
+              )}
             >
               <Checkbox
                 id={attr.id}
-                checked={selectedAttributes.includes(attr.id)}
+                checked={checked}
+                disabled={isDisabled}
                 onCheckedChange={() => handleToggle(attr.id)}
-                className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                className="h-[18px] w-[18px] rounded-[5px] border-white/25 data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground"
               />
-              <div className="grid gap-1 leading-none">
-                <Label htmlFor={attr.id} className="cursor-pointer font-bold tracking-tight">
-                  {attr.label}
-                </Label>
-                <p className="text-xs text-muted-foreground/80 flex items-center gap-1.5 mt-1">
-                  <Lock className="w-3 h-3 text-primary/60" /> Privacy Shield Active
-                </p>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{attr.label}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{attr.hint}</p>
               </div>
-            </div>
-          ))}
-        </div>
-        {selectedAttributes.length > 0 && !isDisabled && (
-          <div className="flex items-center justify-center pt-2 animate-in fade-in slide-in-from-bottom-2">
-            <div className="px-4 py-2 rounded-full bg-accent/10 border border-accent/20 text-accent font-bold text-xs flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4" /> Ready for Zero-Knowledge Generation
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              <EyeOff className={cn('h-3.5 w-3.5 shrink-0 transition-colors', checked ? 'text-accent/80' : 'text-muted-foreground/40')} aria-hidden />
+            </label>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-xs text-muted-foreground">
+        {selectedAttributes.length === 0
+          ? 'Select at least one claim to continue.'
+          : `${selectedAttributes.length} of ${ATTRIBUTES.length} claims selected · underlying values stay hidden`}
+      </p>
+    </StepCard>
   );
 }

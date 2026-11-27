@@ -1,7 +1,7 @@
 export const ATTRIBUTES = [
-  { id: 'age', label: 'Age is over 18' },
-  { id: 'id_valid', label: 'Is a valid ID document' },
-  { id: 'not_sanctioned', label: 'Not on a sanctions list' },
+  { id: 'age', label: 'Age is over 18', hint: 'Without revealing the date of birth' },
+  { id: 'id_valid', label: 'Holds a valid ID document', hint: 'Without revealing the document number' },
+  { id: 'not_sanctioned', label: 'Not on a sanctions list', hint: 'Without revealing name or nationality' },
 ];
 
 export const MOCK_VERIFIERS = ['Uniswap', 'Aave', 'Compound', 'Gitcoin', 'Worldcoin'];
