@@ -1,88 +1,80 @@
-# ZkVault 🛡️
+# ZkVault
 
-ZkVault is a next-generation, **privacy-preserving KYC** (Know Your Customer) solution built for the decentralized web. It leverages **Google Genkit**, **Gemini 1.5 Pro**, and **Zero-Knowledge Proofs (ZKP)** to verify identities with mathematical certainty while keeping personal documents 100% private.
+Prove facts about your identity, such as "over 18" or "holds a valid ID", without handing over the
+document itself. An AI model screens the uploaded document for tampering first; the verifier then
+receives only a yes or no for each claim you choose to share.
 
-![ZkVault Dashboard](file:///C:/Users/ASUS/.gemini/antigravity/brain/bec45885-540d-497d-96ba-7d5a9e27e02a/kyc_complete_dashboard_with_logs_1774483573929.png)
+**Live demo:** https://zkvault-one.vercel.app
 
-## 🚀 Key Features
+![ZkVault dashboard](docs/screenshot.jpg)
 
-- **Selective Disclosure**: Prove specific attributes (e.g., "Age > 18") without revealing your full name or birth date.
-- **AI-Driven Trust Engine**: Real-time fraud detection and document tampering analysis powered by Google Gemini.
-- **ZK-Proof Computation**: Generates non-interactive Zero-Knowledge proofs locally using SnarkJS (Simulated).
-- **On-Chain Settlement**: Immutable identity attestations anchored to decentralized registries (Uniswap Gateway).
-- **Pro Max Glassmorphism UI**: A high-fidelity, security-focused dashboard with real-time cryptographic feedback.
+## How it works
 
-## 🛠 Tech Stack
+1. **Upload an identity document**: a passport, national ID or driving licence (image or PDF).
+   Large photos are downscaled in the browser before upload.
+2. **AI tamper check**: Gemini 2.5 Flash, orchestrated with Google Genkit, looks for signs of
+   editing such as overwritten text, mismatched fonts or cut-and-paste. A flagged document stops the flow.
+3. **Choose what to prove**: pick claims like "Age is over 18" or "Not on a sanctions list".
+4. **Generate the proof**: the selected claims become a zero-knowledge proof (simulated in this demo).
+5. **Share with a verifier**: the proof is submitted to a verifier service (simulated). A live panel
+   shows exactly what the verifier learns at every step: the answers, and no personal fields.
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router, Server Components)
-- **AI/ML**: [Google Genkit](https://genkit.dev/), [Gemini 1.5 Pro API](https://ai.google.dev/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (Glassmorphism design system)
-- **UI Components**: [Radix UI](https://www.radix-ui.com/), [Lucide Icons](https://lucide.dev/)
-- **Cryptography**: AES-256 (Local storage), SnarkJS (Simulated ZKP)
-- **Blockchain**: Ethers.js (Simulated on-chain settlement)
+The **?** button in the header opens a step-by-step guide. Without a Gemini key, the app explains that
+analysis isn't configured and offers a clearly labelled sample document so the rest of the flow can be explored.
 
-## 🏗 Architecture
+### What is real and what is simulated
 
-ZkVault follows a modular "Privacy-First" architecture:
+| Part | Status |
+|---|---|
+| Document upload and AI tamper detection (Gemini 2.5 Flash via Genkit) | Real |
+| Selective disclosure of individual claims | Real |
+| Live "what the verifier sees" view and activity log | Real |
+| Zero-knowledge proof generation | Simulated (no circuit is executed) |
+| Verifier contract submission | Simulated (no transaction is sent) |
+| Wallet connection | Simulated (a demo address is generated) |
+
+## Tech stack
+
+- **Framework:** Next.js 15 (App Router, Server Actions), React 18, TypeScript
+- **AI:** Google Genkit with Gemini 2.5 Flash, falling back to `gemini-flash-lite-latest` when rate-limited
+- **UI:** Tailwind CSS, Radix UI, Lucide icons
+- **Hosting:** Vercel
+
+## Project structure
 
 ```
-├── src/
-│   ├── ai/               # AI Engine: Genkit flows & Document Analysis
-│   ├── components/       # UI Engine: Professional Pro Max components
-│   ├── lib/
-│   │   ├── zk/           # Cryptography: ZK-proof generation logic
-│   │   ├── blockchain/   # Settlement: On-chain verifiers & registry
-│   │   └── utils/        # Patterns: Security & UI helpers
-│   └── app/              # Routing: Next.js App Router
+src/
+├── ai/                 # Genkit setup and the document tamper-detection flow
+├── app/                # Next.js App Router: page, server action, /api/health
+├── components/         # Step cards, verifier view, how-it-works guide, UI primitives
+└── lib/
+    ├── zk/             # Proof generation (simulated)
+    ├── blockchain/     # Verifier submission (simulated)
+    └── wallet/         # Wallet connection
 ```
 
-### Request Lifecycle
-1. **Encryption**: Document is encrypted locally using AES-256 before analysis.
-2. **AI Audit**: Genkit flow performs a series of fraud checks and attribute extractions.
-3. **ZK-Proof**: A cryptographic proof is generated for specific user-selected attributes.
-4. **Settlement**: The proof is submitted to the Uniswap Registry for immutable attestation.
+## Run it locally
 
-## 📦 Getting Started
+Requires Node.js 20+ and a [Gemini API key](https://aistudio.google.com/apikey) (optional: without one,
+the sample-document path still works).
 
-### Prerequisites
-- Node.js 20+
-- A Google Gemini API Key
+```bash
+git clone https://github.com/parag8487/Zk-Vault.git
+cd Zk-Vault
+npm install
+echo "GEMINI_API_KEY=your_key" > .env.local
+npm run dev            # http://localhost:9002
+```
 
-### Installation
+`npm run build && npm start` runs a production build. To deploy on Vercel, import the repository and
+set `GEMINI_API_KEY` in the project's environment variables. `GET /api/health` reports server status.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/parag8487/Zk-Vault.git
-   cd Zk-Vault
-   ```
+## Privacy
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+- Documents are sent once to the analysis action and are not stored; results live only in the
+  browser session.
+- Secrets are read from environment variables and are never committed (`.env*` is git-ignored).
 
-3. **Configure Environment**:
-   Create a `.env.local` file:
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
-   ```
+## License
 
-4. **Run Development Server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:9002](http://localhost:9002) in your browser.
-
-## 🔒 Security & Privacy
-
-- **Zero Data Leakage**: Sensitive document data is never stored on a server.
-- **Local Context**: AI analysis results are kept in memory and cleared after verification.
-- **Secure Repository**: Strictly enforced `.gitignore` prevents secret exposure.
-
-## 📜 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-Built with ❤️ for the decentralized future.
+MIT, see [LICENSE](LICENSE).
