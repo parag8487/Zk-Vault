@@ -1,52 +1,56 @@
 # ZkVault 🛡️
 
-ZkVault is a next-generation, **privacy-preserving KYC** (Know Your Customer) solution built for the decentralized web. It leverages **Google Genkit**, **Gemini 1.5 Pro**, and **Zero-Knowledge Proofs (ZKP)** to verify identities with mathematical certainty while keeping personal documents 100% private.
+ZkVault is a **privacy-preserving KYC** (Know Your Customer) prototype for decentralised apps. It proves a single fact an app needs, such as "age is over 18", without handing over the identity document itself.
 
-![ZkVault Dashboard](file:///C:/Users/ASUS/.gemini/antigravity/brain/bec45885-540d-497d-96ba-7d5a9e27e02a/kyc_complete_dashboard_with_logs_1774483573929.png)
+An AI trust engine built on **Google Genkit** and **Gemini 2.5 Flash** checks the uploaded document for tampering. The user then picks which claims to disclose, and a verifier receives a yes or no for each claim, never a personal field.
 
-## 🚀 Key Features
+**Live demo:** [zkvault-one.vercel.app](https://zkvault-one.vercel.app)
 
-- **Selective Disclosure**: Prove specific attributes (e.g., "Age > 18") without revealing your full name or birth date.
-- **AI-Driven Trust Engine**: Real-time fraud detection and document tampering analysis powered by Google Gemini.
-- **ZK-Proof Computation**: Generates non-interactive Zero-Knowledge proofs locally using SnarkJS (Simulated).
-- **On-Chain Settlement**: Immutable identity attestations anchored to decentralized registries (Uniswap Gateway).
-- **Pro Max Glassmorphism UI**: A high-fidelity, security-focused dashboard with real-time cryptographic feedback.
+> **Prototype status:** the AI document check and the selective-disclosure flow are real. Zero-knowledge proof generation, wallet connection and on-chain settlement are **simulated** (see `src/lib/zk`, `src/lib/wallet` and `src/lib/blockchain`), so the proofs are not cryptographically valid.
+
+## 🚀 Features
+
+- **Selective disclosure**: prove one of three claims without revealing the underlying value:
+  - Age is over 18 (date of birth stays hidden)
+  - Holds a valid ID document (document number stays hidden)
+  - Not on a sanctions list (name and nationality stay hidden)
+- **AI trust engine**: a Genkit flow on Gemini 2.5 Flash checks documents for signs of tampering, and retries once on `gemini-flash-lite-latest` if the primary model fails (usually a rate limit).
+- **Verifier view**: a live panel shows exactly what a verifier receives at each step.
+- **Verification history**: past verifications are listed in the dashboard.
+- **Small uploads**: large photos are downscaled in the browser before upload, which keeps requests under the server action body limit.
 
 ## 🛠 Tech Stack
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router, Server Components)
-- **AI/ML**: [Google Genkit](https://genkit.dev/), [Gemini 1.5 Pro API](https://ai.google.dev/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (Glassmorphism design system)
-- **UI Components**: [Radix UI](https://www.radix-ui.com/), [Lucide Icons](https://lucide.dev/)
-- **Cryptography**: AES-256 (Local storage), SnarkJS (Simulated ZKP)
-- **Blockchain**: Ethers.js (Simulated on-chain settlement)
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router, server actions), TypeScript
+- **AI**: [Google Genkit](https://genkit.dev/), Gemini 2.5 Flash, with Gemini Flash-Lite as fallback
+- **UI**: [Tailwind CSS](https://tailwindcss.com/), [Radix UI](https://www.radix-ui.com/), [Lucide Icons](https://lucide.dev/)
+- **Simulated layers**: ZK proof generation, wallet connection and on-chain verification (mock implementations with mock verifier addresses)
 
 ## 🏗 Architecture
 
-ZkVault follows a modular "Privacy-First" architecture:
-
 ```
-├── src/
-│   ├── ai/               # AI Engine: Genkit flows & Document Analysis
-│   ├── components/       # UI Engine: Professional Pro Max components
-│   ├── lib/
-│   │   ├── zk/           # Cryptography: ZK-proof generation logic
-│   │   ├── blockchain/   # Settlement: On-chain verifiers & registry
-│   │   └── utils/        # Patterns: Security & UI helpers
-│   └── app/              # Routing: Next.js App Router
+src/
+├── ai/               # Genkit config and the document-tampering-detection flow
+├── app/              # Next.js App Router, server actions, health endpoint
+├── components/       # Upload, claim selection, proof, verifier and history UI
+└── lib/
+    ├── zk/           # Simulated ZK proof generation and verification
+    ├── wallet/       # Simulated wallet connector
+    └── blockchain/   # Simulated on-chain verifier
 ```
 
-### Request Lifecycle
-1. **Encryption**: Document is encrypted locally using AES-256 before analysis.
-2. **AI Audit**: Genkit flow performs a series of fraud checks and attribute extractions.
-3. **ZK-Proof**: A cryptographic proof is generated for specific user-selected attributes.
-4. **Settlement**: The proof is submitted to the Uniswap Registry for immutable attestation.
+### Verification flow
+1. **Upload**: the user uploads an ID image, downscaled in the browser if it is large.
+2. **AI check**: a server action runs the Genkit flow, which analyses the document for tampering.
+3. **Choose claims**: the user selects which claims to prove.
+4. **Proof (simulated)**: a proof artifact is generated for the selected claims.
+5. **Verify (simulated)**: the verifier receives a yes or no per claim.
 
 ## 📦 Getting Started
 
 ### Prerequisites
 - Node.js 20+
-- A Google Gemini API Key
+- A Google Gemini API key
 
 ### Installation
 
@@ -61,28 +65,21 @@ ZkVault follows a modular "Privacy-First" architecture:
    npm install
    ```
 
-3. **Configure Environment**:
-   Create a `.env.local` file:
+3. **Configure the environment** by creating a `.env.local` file:
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
-4. **Run Development Server**:
+4. **Run the development server**:
    ```bash
    npm run dev
    ```
    Open [http://localhost:9002](http://localhost:9002) in your browser.
 
-## 🔒 Security & Privacy
+See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment and [TESTING.md](TESTING.md) for testing notes.
 
-- **Zero Data Leakage**: Sensitive document data is never stored on a server.
-- **Local Context**: AI analysis results are kept in memory and cleared after verification.
-- **Secure Repository**: Strictly enforced `.gitignore` prevents secret exposure.
+## 🔒 Privacy
 
-## 📜 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-Built with ❤️ for the decentralized future.
+- Uploaded documents are not stored on a server.
+- AI analysis results are kept in memory and cleared after verification.
+- `.gitignore` keeps `.env` files and other secrets out of the repository.
